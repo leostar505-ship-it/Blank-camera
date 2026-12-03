@@ -1,0 +1,27 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -A x64
+      - run: cmake --build build --config Release --parallel
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - shell: pwsh
+        run: ./tests/install_test.ps1 -Folder build/out/Release
+        continue-on-error: true
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory package | Out-Null
+          Copy-Item build/out/Release/BlackCamera.exe, build/out/Release/BlackCameraSource.dll, README.md, LICENSE package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BlackCamera
+          path: package
+          if-no-files-found: error
