@@ -1,5 +1,6 @@
 #include "common.h"
 #include "guids.h"
+#include <knownfolders.h>
 #include <shlobj.h>
 #include <cstdio>
 #include <filesystem>

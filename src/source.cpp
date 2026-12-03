@@ -7,6 +7,24 @@
 #include <mutex>
 #include <thread>
 
+namespace winrt
+{
+template <> inline bool is_guid_of<IMFMediaSourceEx>(guid const& id) noexcept
+{
+    return is_guid_of<IMFMediaSourceEx, IMFMediaSource, IMFMediaEventGenerator>(id);
+}
+
+template <> inline bool is_guid_of<IMFMediaStream2>(guid const& id) noexcept
+{
+    return is_guid_of<IMFMediaStream2, IMFMediaStream, IMFMediaEventGenerator>(id);
+}
+
+template <> inline bool is_guid_of<IMFActivate>(guid const& id) noexcept
+{
+    return is_guid_of<IMFActivate, IMFAttributes>(id);
+}
+}
+
 namespace
 {
 constexpr UINT32 Width = 640;
@@ -19,7 +37,7 @@ HRESULT NotFound()
     return HRESULT_FROM_WIN32(ERROR_SET_NOT_FOUND);
 }
 
-struct Stream : winrt::implements<Stream, IMFMediaStream2, IMFMediaStream, IMFMediaEventGenerator, IKsControl>
+struct Stream : winrt::implements<Stream, IMFMediaStream2, IKsControl>
 {
     std::mutex lock;
     std::condition_variable wake;
@@ -266,7 +284,7 @@ struct Stream : winrt::implements<Stream, IMFMediaStream2, IMFMediaStream, IMFMe
     STDMETHODIMP KsEvent(PKSEVENT, ULONG, LPVOID, ULONG, ULONG*) noexcept override { return NotFound(); }
 };
 
-struct Source : winrt::implements<Source, IMFMediaSourceEx, IMFMediaSource, IMFMediaEventGenerator, IMFGetService, IKsControl, IMFSampleAllocatorControl>
+struct Source : winrt::implements<Source, IMFMediaSourceEx, IMFGetService, IKsControl, IMFSampleAllocatorControl>
 {
     std::recursive_mutex lock;
     winrt::com_ptr<Stream> stream;
@@ -444,7 +462,7 @@ struct Source : winrt::implements<Source, IMFMediaSourceEx, IMFMediaSource, IMFM
     STDMETHODIMP KsEvent(PKSEVENT, ULONG, LPVOID, ULONG, ULONG*) noexcept override { return NotFound(); }
 };
 
-struct Activator : winrt::implements<Activator, IMFActivate, IMFAttributes>
+struct Activator : winrt::implements<Activator, IMFActivate>
 {
     winrt::com_ptr<IMFAttributes> attributes;
     winrt::com_ptr<Source> source;
